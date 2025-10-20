@@ -1,4 +1,4 @@
-#include "etwt.h"
+#include "krabs.hpp"
 #include <Windows.h>
 #include <iomanip>
 #include <iostream>
@@ -211,38 +211,47 @@ int main() {
     std::wcout << L"Starting ETW Process Trace..." << std::endl;
     std::wcout << L"Monitoring process tree..." << std::endl;
 
-    etwt::KernelLoggerReader reader(EVENT_TRACE_FLAG_PROCESS);
+    krabs::trace<krabs::details::kt> trace(L"Process Trace");
+    krabs::kernel::process_provider provider;
 
     bool target_process_ended = false;
 
-    for (const etwt::Event &event : reader) {
-      uint32_t event_pid = event.process_id();
+    provider.add_on_event_callback(
+        [&](const EVENT_RECORD &record,
+            const krabs::trace_context &trace_context) {
+          krabs::schema schema(record, trace_context.schema_locator);
+          krabs::parser parser(schema);
 
-      if (event.opcode() == 1) {
-        auto cmdline = event.get<std::wstring>(L"CommandLine");
-        auto parent_id = event.get<uint32_t>(L"ParentId");
-        auto pid = event.get<uint32_t>(L"ProcessId");
-        if (cmdline && parent_id) {
-          std::wcout << L"Process started - PID: " << *pid << L", Parent: "
-                     << *parent_id << L", Command: " << *cmdline << std::endl;
+          uint32_t event_pid = schema.process_id();
 
-          process_tree.add_process(*pid, *parent_id, *cmdline);
-          cmd_tree.add_process(*pid, *parent_id, *cmdline);
-        }
-      }
+          if (schema.event_opcode() == 1) {
+            std::wstring cmdline;
+            uint32_t parent_id = 0;
+            uint32_t pid = 0;
 
-      else if (event.opcode() == 2) {
-        auto exit_code = event.get<uint32_t>(L"ExitStatus");
+            if (parser.try_parse(L"CommandLine", cmdline) &&
+                parser.try_parse(L"ParentId", parent_id) &&
+                parser.try_parse(L"ProcessId", pid)) {
 
-        process_tree.remove_process(event_pid);
+              process_tree.add_process(pid, parent_id, cmdline);
+              cmd_tree.add_process(pid, parent_id, cmdline);
+            }
+          } else if (schema.event_opcode() == 2) {
+            uint32_t exit_code = 0;
+            parser.try_parse(L"ExitStatus", exit_code);
 
-        if (event_pid == target_pid) {
-          target_process_ended = true;
-          std::wcout << L"Target process has ended!" << std::endl;
-          break;
-        }
-      }
-    }
+            process_tree.remove_process(event_pid);
+
+            if (event_pid == target_pid) {
+              target_process_ended = true;
+              std::wcout << L"Target process has ended!" << std::endl;
+              trace.stop();
+            }
+          }
+        });
+
+    trace.enable(provider);
+    trace.start();
 
     if (target_process_ended) {
       std::wcout << L"Final command line tree:" << std::endl;

@@ -5,6 +5,7 @@
 #define PERFINFO_GROUPMASK_HPP
 
 #include <Windows.h>
+#include <evntrace.h>
 #pragma comment(lib, "ntdll")
 
 // https://geoffchappell.com/studies/windows/km/ntoskrnl/api/etw/tracesup/perfinfo_groupmask.htm
@@ -186,6 +187,95 @@ typedef struct _EVENT_TRACE_GROUPMASK_INFORMATION {
 #ifndef _WINTERNL_
 
 typedef enum _SYSTEM_INFORMATION_CLASS {
+    SystemBasicInformation = 0,
+    SystemProcessorInformation = 1,
+    SystemPerformanceInformation = 2,
+    SystemTimeOfDayInformation = 3,
+    SystemPathInformation = 4,
+    SystemProcessInformation = 5,
+    SystemCallCountInformation = 6,
+    SystemDeviceInformation = 7,
+    SystemProcessorPerformanceInformation = 8,
+    SystemFlagsInformation = 9,
+    SystemCallTimeInformation = 10,
+    SystemModuleInformation = 11,
+    SystemLocksInformation = 12,
+    SystemStackTraceInformation = 13,
+    SystemPagedPoolInformation = 14,
+    SystemNonPagedPoolInformation = 15,
+    SystemHandleInformation = 16,
+    SystemObjectInformation = 17,
+    SystemPageFileInformation = 18,
+    SystemVdmInstemulInformation = 19,
+    SystemVdmBopInformation = 20,
+    SystemFileCacheInformation = 21,
+    SystemPoolTagInformation = 22,
+    SystemInterruptInformation = 23,
+    SystemDpcBehaviorInformation = 24,
+    SystemFullMemoryInformation = 25,
+    SystemLoadGdiDriverInformation = 26,
+    SystemUnloadGdiDriverInformation = 27,
+    SystemTimeAdjustmentInformation = 28,
+    SystemSummaryMemoryInformation = 29,
+    SystemMirrorMemoryInformation = 30,
+    SystemPerformanceTraceInformation = 31,
+    SystemReserved0 = 32,
+    SystemCrashDumpInformation = 33,
+    SystemExceptionInformation = 34,
+    SystemCrashDumpStateInformation = 35,
+    SystemKernelDebuggerInformation = 36,
+    SystemContextSwitchInformation = 37,
+    SystemRegistryQuotaInformation = 38,
+    SystemExtendServiceTableInformation = 39,
+    SystemPrioritySeperation = 40,
+    SystemVerifierAddDriverInformation = 41,
+    SystemVerifierRemoveDriverInformation = 42,
+    SystemProcessorIdleInformation = 43,
+    SystemLegacyDriverInformation = 44,
+    SystemCurrentTimeZoneInformation = 45,
+    SystemLookasideInformation = 46,
+    SystemTimeSlipNotification = 47,
+    SystemSessionCreate = 48,
+    SystemSessionDetach = 49,
+    SystemSessionInformation = 50,
+    SystemRangeStartInformation = 51,
+    SystemVerifierInformation = 52,
+    SystemVerifierThunkExtend = 53,
+    SystemSessionProcessInformation = 54,
+    SystemLoadGdiDriverInSystemSpace = 55,
+    SystemNumProcessorInformation = 56,
+    SystemCmSelfInformation = 57,
+    SystemProcessorAffinityInformation = 58,
+    SystemExceptionProcessInformation = 59,
+    SystemRegistryStateInformation = 60,
+    SystemUnknown61 = 61,
+    SystemDeviceTreeInformation = 62,
+    SystemPrefetcherInformation = 63,
+    SystemExtendedProcessInformation = 64,
+    SystemSharedSectionInformation = 65,
+    SystemProcessorPowerInformation = 66,
+    SystemSecureBootInformation = 67,
+    SystemProcessorPerformanceDistribution = 68,
+    SystemNumaProcessorMap = 69,
+    SystemPrefetchPatchInformation = 70,
+    SystemSecureBootPolicyFullInformation = 71,
+    SystemCodeIntegrityInformation = 72,
+    SystemPolicyInformation = 73,
+    SystemHypervisorInformation = 74,
+    SystemPhysicalMemoryInformation = 75,
+    SystemHardwareConfigurationInformation = 76,
+    SystemFirmwareTableInformation = 77,
+    SystemModuleExInformation = 78,
+    SystemVerifierCancellationInformation = 79,
+    SystemProcessorIdleCycleTimeInformation = 80,
+    SystemVerifierDriverInformation = 81,
+    SystemSystemPrefetcherInformation = 82,
+    SystemProcessorIdleCycleTime = 83,
+    SystemSecureBootPolicyInformation = 84,
+    SystemProcessorPackageInformation = 85,
+    SystemNumaRelationshipInformation = 86,
+    SystemProcessorDieInformation = 87,
+    SystemMaxInformation = 88
 } SYSTEM_INFORMATION_CLASS;
 
 typedef LONG NTSTATUS;
@@ -205,6 +295,6 @@ extern "C" NTSTATUS NTAPI NtSetSystemInformation(
     _In_ ULONG SystemInformationLength
 );
 
-constexpr auto SystemPerformanceTraceInformation{ static_cast<SYSTEM_INFORMATION_CLASS>(0x1f) };
+// Use the enum value defined above
 
 #endif // PERFINFO_GROUPMASK_HPP
